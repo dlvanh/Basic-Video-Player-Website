@@ -1,7 +1,7 @@
 import React from 'react';
-import { PlayCircle, FileVideo, Upload } from 'lucide-react';
+import { PlayCircle, FileVideo, Upload, Info } from 'lucide-react';
 
-export default function Header({ videoFile, onResetVideo }) {
+export default function Header({ videoFile, onResetVideo, onToggleSidebar, isSidebarOpen }) {
   const formatFileSize = (bytes) => {
     if (!bytes) return '';
     if (bytes < 1024 * 1024) {
@@ -21,20 +21,31 @@ export default function Header({ videoFile, onResetVideo }) {
 
       {videoFile && (
         <div className="file-info-badge">
-          <FileVideo size={16} color="var(--accent-primary)" />
+          <FileVideo size={16} className="file-icon" color="var(--accent-primary)" />
           <span className="file-name-text" title={videoFile.name}>
             {videoFile.name}
           </span>
-          <span style={{ color: 'var(--text-dim)' }}>•</span>
-          <span>{formatFileSize(videoFile.size)}</span>
+          <span className="file-divider">•</span>
+          <span className="file-size-text">{formatFileSize(videoFile.size)}</span>
         </div>
       )}
 
       {videoFile && (
-        <button className="btn-change-file" onClick={onResetVideo}>
-          <Upload size={16} />
-          <span>Open File</span>
-        </button>
+        <div className="header-actions">
+          <button
+            className={`btn-metadata ${isSidebarOpen ? 'active' : ''}`}
+            onClick={onToggleSidebar}
+            title="View Video Metadata"
+          >
+            <Info size={16} />
+            <span>Metadata</span>
+          </button>
+
+          <button className="btn-change-file" onClick={onResetVideo}>
+            <Upload size={16} />
+            <span>Open File</span>
+          </button>
+        </div>
       )}
     </header>
   );

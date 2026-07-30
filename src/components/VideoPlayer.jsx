@@ -9,9 +9,10 @@ import {
   Minimize,
   RotateCcw,
   RotateCw,
+  Info,
 } from 'lucide-react';
 
-export default function VideoPlayer({ videoFile }) {
+export default function VideoPlayer({ videoFile, onMetadataLoaded, onToggleSidebar, isSidebarOpen }) {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
 
@@ -57,7 +58,24 @@ export default function VideoPlayer({ videoFile }) {
 
   const handleLoadedMetadata = () => {
     if (videoRef.current) {
-      setDuration(videoRef.current.duration);
+      const dur = videoRef.current.duration;
+      const w = videoRef.current.videoWidth;
+      const h = videoRef.current.videoHeight;
+      const hasAud =
+        videoRef.current.mozHasAudio ||
+        Boolean(videoRef.current.webkitAudioDecodedByteCount) ||
+        Boolean(videoRef.current.audioTracks && videoRef.current.audioTracks.length > 0) ||
+        true;
+
+      setDuration(dur);
+      if (onMetadataLoaded) {
+        onMetadataLoaded({
+          videoWidth: w,
+          videoHeight: h,
+          duration: dur,
+          hasAudio: hasAud,
+        });
+      }
     }
   };
 
@@ -174,6 +192,10 @@ export default function VideoPlayer({ videoFile }) {
           e.preventDefault();
           skipTime(5);
           break;
+        case 'KeyI':
+          e.preventDefault();
+          if (onToggleSidebar) onToggleSidebar();
+          break;
         case 'ArrowUp':
           e.preventDefault();
           setVolume((prev) => {
@@ -239,6 +261,13 @@ export default function VideoPlayer({ videoFile }) {
           <span className="video-title-text" title={videoFile?.name}>
             {videoFile?.name}
           </span>
+          <button
+            className={`icon-btn ${isSidebarOpen ? 'active' : ''}`}
+            onClick={onToggleSidebar}
+            title="Video Metadata (I)"
+          >
+            <Info size={18} />
+          </button>
         </div>
 
         {/* Bottom controls bar */}
@@ -299,6 +328,13 @@ export default function VideoPlayer({ videoFile }) {
             </div>
 
             <div className="controls-right">
+              <button
+                className={`icon-btn ${isSidebarOpen ? 'active' : ''}`}
+                onClick={onToggleSidebar}
+                title="Video Metadata (I)"
+              >
+                <Info size={18} />
+              </button>
               <button className="icon-btn" onClick={toggleFullscreen} title="Fullscreen (F)">
                 {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
               </button>
