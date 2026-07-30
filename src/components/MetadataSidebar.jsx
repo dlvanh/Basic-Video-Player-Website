@@ -13,6 +13,7 @@ import {
   Copy,
   Check,
   Zap,
+  Frame
 } from 'lucide-react';
 
 export default function MetadataSidebar({ isOpen, onClose, videoFile, videoMetadata }) {
@@ -94,6 +95,10 @@ export default function MetadataSidebar({ isOpen, onClose, videoFile, videoMetad
     ? getResolutionQuality(videoMetadata.videoHeight)
     : null;
 
+  const fps = videoMetadata?.fps
+    ? videoMetadata.fps.toFixed(2) + ' FPS'
+    : 'Unknown';
+
   const handleCopyMetadata = () => {
     const textToCopy = [
       `File Name: ${videoFile.name}`,
@@ -101,6 +106,7 @@ export default function MetadataSidebar({ isOpen, onClose, videoFile, videoMetad
       `File Type: ${videoFile.type || 'Unknown'}`,
       `Last Modified: ${formatDate(videoFile.lastModified)}`,
       `Resolution: ${videoMetadata?.videoWidth || 0} x ${videoMetadata?.videoHeight || 0}${resolutionQuality ? ` (${resolutionQuality.label})` : ''}`,
+      `FPS: ${fps}`,
       `Aspect Ratio: ${getAspectRatio(videoMetadata?.videoWidth, videoMetadata?.videoHeight)}`,
       `Duration: ${formatDurationDetailed(videoMetadata?.duration)}`,
       `Estimated Bitrate: ${getEstimatedBitrate(videoFile.size, videoMetadata?.duration)}`,
@@ -207,6 +213,14 @@ export default function MetadataSidebar({ isOpen, onClose, videoFile, videoMetad
                 <span className="item-value">
                   <Maximize2 size={14} className="inline-icon" />
                   {getAspectRatio(videoMetadata?.videoWidth, videoMetadata?.videoHeight)}
+                </span>
+              </div>
+
+              <div className="metadata-item">
+                <span className="item-label">FPS</span>
+                <span className="item-value">
+                  <Frame size={14} className="inline-icon" />
+                  {fps}
                 </span>
               </div>
 
